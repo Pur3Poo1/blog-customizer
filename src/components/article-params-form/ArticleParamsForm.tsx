@@ -12,7 +12,7 @@ import { RadioGroup } from '@/ui/radio-group';
 import { Select } from '@/ui/select';
 import { Separator } from '@/ui/separator';
 import { Text } from '@/ui/text';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { ArrowButton } from 'src/ui/arrow-button';
 import { Button } from 'src/ui/button';
 
@@ -29,6 +29,33 @@ export const ArticleParamsForm = ({
 }: ArticleParamsFormProps): React.JSX.Element => {
   const [isOpen, setIsOpen] = useState(false);
   const [formState, setFormState] = useState<ArticleStateType>(defaultArticleState);
+  const asideRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const handleClickOutside = (event: MouseEvent): void => {
+      if (asideRef.current && !asideRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+
+    return (): void => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [isOpen]);
 
   const handleToggle = (): void => {
     setIsOpen((prev) => !prev);
@@ -54,7 +81,10 @@ export const ArticleParamsForm = ({
   return (
     <>
       <ArrowButton isOpen={isOpen} onClick={handleToggle} />
-      <aside className={`${styles.container} ${isOpen ? styles.container_open : ''}`}>
+      <aside
+        ref={asideRef}
+        className={`${styles.container} ${isOpen ? styles.container_open : ''}`}
+      >
         <form className={styles.form} onSubmit={handleSubmit} onReset={handleReset}>
           <Text size={31} weight={800} uppercase>
             Задайте параметры
