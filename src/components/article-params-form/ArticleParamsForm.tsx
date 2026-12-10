@@ -18,7 +18,15 @@ import { Button } from 'src/ui/button';
 
 import styles from './ArticleParamsForm.module.scss';
 
-export const ArticleParamsForm = (): React.JSX.Element => {
+type ArticleParamsFormProps = {
+  onApply: (state: ArticleStateType) => void;
+  onReset: () => void;
+};
+
+export const ArticleParamsForm = ({
+  onApply,
+  onReset,
+}: ArticleParamsFormProps): React.JSX.Element => {
   const [isOpen, setIsOpen] = useState(false);
   const [formState, setFormState] = useState<ArticleStateType>(defaultArticleState);
 
@@ -27,17 +35,30 @@ export const ArticleParamsForm = (): React.JSX.Element => {
   };
 
   const handleChange =
-    (filed: keyof ArticleStateType) =>
+    (field: keyof ArticleStateType) =>
     (option: OptionType): void => {
-      setFormState((prev) => ({ ...prev, [filed]: option }));
+      setFormState((prev) => ({ ...prev, [field]: option }));
     };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    onApply(formState);
+  };
+
+  const handleReset = (event: React.FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    setFormState(defaultArticleState);
+    onReset();
+  };
 
   return (
     <>
       <ArrowButton isOpen={isOpen} onClick={handleToggle} />
       <aside className={`${styles.container} ${isOpen ? styles.container_open : ''}`}>
-        <form className={styles.form} style={{ gap: '10px' }}>
-          <Text>Задайте парамеры</Text>
+        <form className={styles.form} onSubmit={handleSubmit} onReset={handleReset}>
+          <Text size={31} weight={800} uppercase>
+            Задайте параметры
+          </Text>
           <Select
             title="шрифт"
             selected={formState.fontFamilyOption}
