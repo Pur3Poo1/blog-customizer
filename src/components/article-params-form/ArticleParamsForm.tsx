@@ -12,6 +12,7 @@ import { RadioGroup } from '@/ui/radio-group';
 import { Select } from '@/ui/select';
 import { Separator } from '@/ui/separator';
 import { Text } from '@/ui/text';
+import { clsx } from 'clsx';
 import { useState, useRef, useEffect } from 'react';
 import { ArrowButton } from 'src/ui/arrow-button';
 import { Button } from 'src/ui/button';
@@ -20,31 +21,29 @@ import styles from './ArticleParamsForm.module.scss';
 
 type ArticleParamsFormProps = {
   onApply: (state: ArticleStateType) => void;
-  onReset: () => void;
 };
 
 export const ArticleParamsForm = ({
   onApply,
-  onReset,
 }: ArticleParamsFormProps): React.JSX.Element => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isSideBarOpen, setIsSideBarOpen] = useState(false);
   const [formState, setFormState] = useState<ArticleStateType>(defaultArticleState);
-  const asideRef = useRef<HTMLElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!isOpen) {
+    if (!isSideBarOpen) {
       return;
     }
 
     const handleClickOutside = (event: MouseEvent): void => {
-      if (asideRef.current && !asideRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsSideBarOpen(false);
       }
     };
 
     const handleEscape = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
-        setIsOpen(false);
+        setIsSideBarOpen(false);
       }
     };
 
@@ -55,10 +54,10 @@ export const ArticleParamsForm = ({
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleEscape);
     };
-  }, [isOpen]);
+  }, [isSideBarOpen]);
 
   const handleToggle = (): void => {
-    setIsOpen((prev) => !prev);
+    setIsSideBarOpen((prev) => !prev);
   };
 
   const handleChange =
@@ -75,15 +74,14 @@ export const ArticleParamsForm = ({
   const handleReset = (event: React.FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     setFormState(defaultArticleState);
-    onReset();
+    onApply(defaultArticleState);
   };
 
   return (
-    <>
-      <ArrowButton isOpen={isOpen} onClick={handleToggle} />
+    <div ref={containerRef}>
+      <ArrowButton isOpen={isSideBarOpen} onClick={handleToggle} />
       <aside
-        ref={asideRef}
-        className={`${styles.container} ${isOpen ? styles.container_open : ''}`}
+        className={clsx(styles.container, { [styles.container_open]: isSideBarOpen })}
       >
         <form className={styles.form} onSubmit={handleSubmit} onReset={handleReset}>
           <Text size={31} weight={800} uppercase>
@@ -127,6 +125,6 @@ export const ArticleParamsForm = ({
           </div>
         </form>
       </aside>
-    </>
+    </div>
   );
 };

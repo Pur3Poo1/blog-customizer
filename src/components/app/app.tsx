@@ -18,9 +18,6 @@ export const App = (): React.JSX.Element => {
     setAppliedArticleState(state);
   };
 
-  const handleReset = (): void => {
-    setAppliedArticleState(defaultArticleState);
-  };
   return (
     <main
       className={clsx(styles.main)}
@@ -34,7 +31,7 @@ export const App = (): React.JSX.Element => {
         } as CSSProperties
       }
     >
-      <ArticleParamsForm onApply={handleApply} onReset={handleReset} />
+      <ArticleParamsForm onApply={handleApply} />
       <Article />
     </main>
   );
